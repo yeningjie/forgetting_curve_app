@@ -10,6 +10,9 @@ local.properties
 .DS_Store
 Thumbs.db
 
+# IDE 预览临时包
+.trae-html-share-packages/
+
 # 本地签名
 *.jks
 *.keystore

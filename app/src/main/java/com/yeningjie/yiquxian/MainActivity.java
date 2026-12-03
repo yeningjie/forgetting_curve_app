@@ -2,12 +2,15 @@ package com.yeningjie.yiquxian;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -97,8 +100,58 @@ public class MainActivity extends Activity {
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
         webView.requestFocus();
+        webView.addJavascriptInterface(new AndroidBridge(), "YXAndroid");
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
+
+        NotificationHelper.ensureChannel(this);
+        // Android 13+ 第一次打开时申请通知权限
+        SharedPreferences prefs = getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE);
+        if(!prefs.getBoolean(ReminderScheduler.KEY_PERM_ASKED, false)){
+            askNotificationPermission();
+        }
+    }
+
+    private void askNotificationPermission(){
+        if(Build.VERSION.SDK_INT < 33) return;
+        if(NotificationHelper.hasPermission(this)) return;
+        getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(ReminderScheduler.KEY_PERM_ASKED, true).apply();
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4001);
+    }
+
+    /** 网页通过 YXAndroid 调用原生提醒能力 */
+    private class AndroidBridge {
+        @JavascriptInterface
+        public String permission(){
+            if(NotificationHelper.hasPermission(MainActivity.this)) return "granted";
+            boolean asked = getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(ReminderScheduler.KEY_PERM_ASKED, false);
+            return asked ? "denied" : "default";
+        }
+
+        @JavascriptInterface
+        public void requestPermission(){
+            runOnUiThread(new Runnable(){
+                @Override
+                public void run(){ askNotificationPermission(); }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncReminders(String json){
+            if(json == null || json.length() == 0) return;
+            ReminderScheduler.saveSnapshot(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void showNotification(String title, String body, String tag){
+            int id = 9199;
+            if(tag != null && tag.length() > 0){
+                id = 9200 + Math.abs(tag.hashCode() % 500);
+            }
+            NotificationHelper.showCustom(MainActivity.this, title, body, id);
+        }
     }
 
     @Override
