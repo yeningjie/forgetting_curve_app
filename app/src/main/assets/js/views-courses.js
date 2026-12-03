@@ -497,7 +497,7 @@
         + '<div class="field-error">请填写知识点名称</div></div>'
         + '<div class="field"><label class="field-label" for="pointContent">详细内容 / 答案（可选）</label>'
         + '<textarea class="textarea" id="pointContent" style="min-height:150px" placeholder="关键词、公式、易错点、完整答案……">' + (editing ? E(editing.content || '') : '') + '</textarea>'
-        + '<div class="helper">复习时先回想标题，再显示这里的内容。</div></div>'
+        + '<div class="helper">复习时会直接显示这里的内容；如果只当提醒用，可以留空。</div></div>'
         + '<div class="inline-fields">'
         + '<div class="field"><label class="field-label" for="pointTag">标签（可选）</label>'
         + '<input class="input" id="pointTag" maxlength="20" placeholder="如：重点 / 第三章" value="' + (editing ? E(editing.tag || '') : '') + '"></div>'
@@ -657,7 +657,7 @@
     if(!review || reviewKey !== key){
       reviewKey = key;
       review = {
-        phase: 'intro', queue: buildQueue(params || {}), index: 0, revealed: false,
+        phase: 'active', queue: buildQueue(params || {}), index: 0, rating: false,
         undo: [], stats: { easy: 0, normal: 0, hard: 0 }
       };
     }
@@ -690,28 +690,11 @@
           + '<button class="btn btn-sm btn-primary" data-action="tab" data-tab="courses">去课程</button>'
           + '<button class="btn btn-sm btn-outline" data-action="tab" data-tab="words">去六级</button></div>') + '</div>';
       }
-      if(r.phase === 'intro'){
-        var courses = {};
-        r.queue.forEach(function(q){
-          var c = D.courseById(q.courseId);
-          if(c) courses[c.name] = true;
-        });
-        var names = Object.keys(courses);
-        return '<div class="review-shell"><div class="review-done" style="text-align:left;padding:26px 22px">'
-          + '<div class="eyebrow">准备开始</div>'
-          + '<div class="done-title" style="margin-top:8px">本轮 ' + r.queue.length + ' 个知识点</div>'
-          + '<div class="done-sub">' + (names.length ? names.join('、') : '课程知识点') + '<br>预计 ' + F.estimateMinutes(r.queue.length, 0) + ' 分钟。先回想，再显示答案。</div>'
-          + '<div class="info-box" style="margin-top:16px">复习后选择「轻松 / 一般 / 吃力」。没有正确或错误，也不需要判断掌握率。</div>'
-          + '<div class="btn-row" style="margin-top:18px">'
-          + '<button class="btn btn-primary" data-action="reviewStart">' + ui.icon('play') + '开始复习</button>'
-          + '<button class="btn btn-ghost" data-action="back">返回</button></div>'
-          + '</div></div>';
-      }
       if(r.phase === 'done') return reviewDoneHtml(r);
       var item = currentReviewItem();
       if(!item){ r.phase = 'done'; return reviewDoneHtml(r); }
       var pct = Math.round((r.index) / r.queue.length * 100);
-      var answer = item.point.content ? E(item.point.content) : '这条知识点没有填写详细内容，回想标题和关键词即可。';
+      var answer = item.point.content ? E(item.point.content) : '';
       return '<div class="review-shell">'
         + '<div class="review-top"><span>' + Math.min(r.index + 1, r.queue.length) + ' / ' + r.queue.length + '</span>'
         + '<span>' + E(item.course.name) + '</span></div>'
@@ -722,16 +705,16 @@
         + '<div class="review-question">' + E(item.point.title) + '</div>'
         + '<div class="review-course">' + E(item.course.name) + ' · 第 ' + (item.point.step + 1) + ' 次复习'
         + (item.point.tag ? ' · #' + E(item.point.tag) : '') + '</div>'
-        + (!r.revealed
-          ? '<div class="reveal-btn"><button class="btn btn-primary btn-wide" data-action="reviewReveal">显示答案</button>'
-            + '<div class="review-hint" style="margin-top:10px">先在脑中回想，再揭开答案</div></div>'
-          : '<div class="answer-box">' + answer + '</div>'
-            + '<div class="diff-wrap"><div class="diff-title">这次回想起来感觉如何？</div>'
+        + (answer ? '<div class="answer-box">' + answer + '</div>' : '')
+        + (r.rating
+          ? '<div class="diff-wrap"><div class="diff-title">这次复习感觉如何？</div>'
             + '<div class="diff-grid">'
             + '<button class="diff-btn easy" data-action="reviewRate" data-diff="easy">轻松<small>按计划推进</small></button>'
             + '<button class="diff-btn normal" data-action="reviewRate" data-diff="normal">一般<small>按计划推进</small></button>'
             + '<button class="diff-btn hard" data-action="reviewRate" data-diff="hard">吃力<small>' + P.shortDays() + ' 天后再见</small></button>'
-            + '</div></div>')
+            + '</div></div>'
+          : '<div class="reveal-btn"><button class="btn btn-primary btn-wide" data-action="reviewFinish">' + ui.icon('check') + '完成复习</button>'
+            + '<div class="review-hint" style="margin-top:10px">自己复习完后点这里，再选择这次的感受</div></div>')
         + '</div></div>'
         + '<div class="review-actions">'
         + '<button class="btn btn-sm btn-ghost" data-action="reviewUndo"' + (r.undo.length ? '' : ' disabled') + '>撤销上一步</button>'
@@ -995,22 +978,13 @@
     if(!due.length){ ui.toast('这门课今天没有待复习的知识点'); return; }
     ui.navigate('review', { mode: 'course', courseId: ds.id });
   };
-  YX.actions.reviewStart = function(){
-    if(!review || !review.queue.length) return;
-    review.phase = 'active';
-    review.index = 0;
-    review.revealed = false;
-    review.undo = [];
-    review.stats = { easy: 0, normal: 0, hard: 0 };
-    ui.rerender();
-  };
-  YX.actions.reviewReveal = function(){
+  YX.actions.reviewFinish = function(){
     if(!review || review.phase !== 'active') return;
-    review.revealed = true;
+    review.rating = true;
     ui.rerender();
   };
   YX.actions.reviewRate = function(ds){
-    if(!review || review.phase !== 'active') return;
+    if(!review || review.phase !== 'active' || !review.rating) return;
     var item = currentReviewItem();
     if(!item) return;
     var diff = ds.diff || 'normal';
@@ -1019,7 +993,7 @@
     review.undo.push({ index: review.index, snapshot: snap, diff: diff });
     review.stats[diff] = (review.stats[diff] || 0) + 1;
     review.index++;
-    review.revealed = false;
+    review.rating = false;
     YX.save();
     if(review.index >= review.queue.length){
       review.phase = 'done';
@@ -1036,7 +1010,7 @@
     if(p) P.restorePoint(p, last.snapshot);
     review.stats[last.diff] = Math.max(0, (review.stats[last.diff] || 0) - 1);
     review.index = last.index;
-    review.revealed = true;
+    review.rating = true;
     review.phase = 'active';
     YX.save();
     ui.refreshChrome();

@@ -1,4 +1,4 @@
-# 忆曲线
+﻿# 忆曲线
 
 离线复习与记忆提醒 App：Android 原生 WebView 外壳 + 轻量前端，数据只保存在手机本地，不联网、不上传。
 
@@ -11,7 +11,7 @@
 ## 功能
 
 * **三语界面**：中文 / English / Tiếng Việt，默认中文，切换后整个界面立即生效并记住选择
-* **知识点复习**：按艾宾浩斯节点安排复习，可绑定课程考试日期，计划截止到考前一天
+* **知识点复习**：按艾宾浩斯节点安排复习，可绑定课程考试日期，计划截止到考前一天；打开即显示知识点标题，自己复习完点「完成复习」再选择轻松度
 * **逾期任务**：逾期天数可自定义；超过阈值后移入「课程 → 逾期任务」，记录仍保留，可稍后补做
 * **每日提醒**：早上 9:00 提醒今日复习内容，晚上 22:30 提醒还没完成的任务，午夜 00:00 可发送学习总结（系统本地通知）
 * **六级单词**：按天导入单词组，中文遮挡复习，支持记录位置、下次继续
@@ -28,9 +28,9 @@
 
 **Android**：扫码直接下载 APK，或从 [Releases](https://github.com/yeningjie/forgetting_curve_app/releases/latest) 下载。
 
-[![Android APK 下载二维码](screenshots/download_qr.png)](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.0/yiquxian.apk)
+[![Android APK 下载二维码](screenshots/download_qr.png)](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.1/yiquxian.apk)
 
-直接下载：[yiquxian.apk](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.0/yiquxian.apk)
+直接下载：[yiquxian.apk](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.1/yiquxian.apk)
 
 扫码后若微信拦截下载，请点右上角菜单 →「在浏览器打开」，下载后点击安装（需允许安装未知来源应用）。
 
@@ -76,4 +76,5 @@ app/build/outputs/apk/debug/app-debug.apk
 
 本应用不申请网络权限，不收集、不上传任何数据。所有内容仅保存在设备本地，卸载应用即清除。
 
-包名：`com.yeningjie.yiquxian`　版本：`2.0`（versionCode 4）
+包名：`com.yeningjie.yiquxian`　版本：`2.1`（versionCode 5）
+
