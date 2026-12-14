@@ -28,9 +28,9 @@
 
 **Android**：扫码直接下载 APK，或从 [Releases](https://github.com/yeningjie/forgetting_curve_app/releases/latest) 下载。
 
-[![Android APK 下载二维码](screenshots/download_qr.png)](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.2/yiquxian.apk)
+[![Android APK 下载二维码](screenshots/download_qr.png)](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.5/yiquxian.apk)
 
-直接下载：[yiquxian.apk](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.2/yiquxian.apk)
+直接下载：[yiquxian.apk](https://github.com/yeningjie/forgetting_curve_app/releases/download/v2.5/yiquxian.apk)
 
 扫码后若微信拦截下载，请点右上角菜单 →「在浏览器打开」，下载后点击安装（需允许安装未知来源应用）。
 
@@ -47,9 +47,10 @@
 * 早上 9:00：当天有到期内容时，列出要复习的课程知识点和六级单词组。
 * 晚上 22:30：当天还有没完成的任务时，列出剩余内容；全部完成则不打扰。
 * 午夜 00:00：可选的昨日学习总结，默认关闭。
-* 通知由 Android 系统本地闹钟发送，锁屏、切到后台也能收到；手机重启或 App 更新后会自动重新排程。
+* 通知由 Android 系统本地闹钟发送，App 关闭、锁屏、切到后台也能收到；手机重启或 App 更新后会自动重新排程。
 * Android 13 及以上首次打开会请求通知权限；如果拒绝，其他功能仍可正常使用。
-* 部分手机的省电策略可能让提醒晚几分钟。
+* 「我的 → 通知设置」里有「系统闹钟检查」，可查看精确闹钟、电池优化、通知渠道和下次提醒时间，哪一项没开就点对应按钮去开。
+* 国产机型（vivo / OPPO / 小米等）还需在系统设置里允许「自启动」和「后台耗电」，否则系统会拦截后台唤醒。
 
 ## 构建
 
@@ -76,6 +77,6 @@ app/build/outputs/apk/debug/app-debug.apk
 
 本应用不申请网络权限，不收集、不上传任何数据。所有内容仅保存在设备本地，卸载应用即清除。
 
-包名：`com.yeningjie.yiquxian`　版本：`2.2`（versionCode 6）
+包名：`com.yeningjie.yiquxian`　版本：`2.5`（versionCode 9）
 
 
