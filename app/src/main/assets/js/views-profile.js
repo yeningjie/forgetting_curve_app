@@ -313,14 +313,14 @@
         + '<div class="card" style="text-align:center;padding:26px 20px">'
         + '<span class="avatar" style="width:64px;height:64px;border-radius:22px;font-size:24px;margin:0 auto 12px">忆</span>'
         + '<div class="card-title" style="font-size:20px">忆曲线</div>'
-        + '<div class="card-sub">长期记忆与日常学习 · Android 2.4</div></div>'
+        + '<div class="card-sub">长期记忆与日常学习 · Android 2.6</div></div>'
         + '<div class="card" style="margin-top:12px"><div class="card-title">它是什么</div>'
         + '<div class="desc-text" style="margin-top:8px">以长期记忆和日常学习为核心的学生工具：课程知识点与六级单词按间隔复习，术语与诗词独立收藏，自习模块记录真实的专注时间。复习只记录「轻松 / 一般 / 吃力」，不判断掌握率，也不排名。</div></div>'
         + '<div class="card" style="margin-top:12px"><div class="card-title">隐私</div>'
         + '<div class="card-sub">所有数据只保存在本机浏览器存储里，不上传、不联网、不收集个人信息。清除浏览器数据或卸载应用会删除内容，请提前导出备份。</div></div>'
         + '<div class="card" style="margin-top:12px"><div class="card-title">已知限制</div>'
         + '<div class="card-sub">Android 版本使用系统本地通知，锁屏或切到后台也能收到；手机重启、应用更新后会自动重排。部分系统的省电策略可能拦截后台闹钟，建议在通知设置里关闭电池优化。</div></div>'
-        + '<div class="info-box" style="margin-top:12px">当前版本：Android 2.4。每日提醒（9:00、22:30）由系统闹钟触发，午夜总结默认关闭。</div>'
+        + '<div class="info-box" style="margin-top:12px">当前版本：Android 2.6。每日提醒（9:00、22:30）由系统闹钟触发，午夜总结默认关闭。</div>'
         + '</div>';
     }
   };
