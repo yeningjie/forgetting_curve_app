@@ -90,6 +90,17 @@
   var scrollMap = {};
   var dialogEsc = null;
   var lastView = null;
+  /* 页面切换方向：1 进入下一层，-1 返回上一层，0 同层切换 */
+  var navDir = 0;
+  var TAB_ORDER = { today: 0, courses: 1, resources: 2, focus: 3 };
+
+  function directionFor(prevName, name, opts){
+    if(prevName === name) return 0;
+    var a = TAB_ORDER[prevName], b = TAB_ORDER[name];
+    if(a != null && b != null) return b > a ? 1 : -1;
+    if(opts.replace) return 0;
+    return ROUTES[name] && ROUTES[name].root ? -1 : 1;
+  }
 
   function routeKey(r){ return r.name + ':' + JSON.stringify(r.params || {}); }
   function current(){ return route; }
@@ -246,7 +257,7 @@
     }).join('');
   }
 
-  function render(){
+  function render(mode){
     var conf = ROUTES[route.name] || {};
     var view = YX.views[conf.view];
     var body = document.getElementById('view');
@@ -269,9 +280,11 @@
         + '<p><b style="font-size:14px;color:var(--ink)">页面加载出错</b><br>' + (err && err.message ? err.message : '请刷新后重试') + '</p>'
         + '<button class="btn btn-sm btn-outline" data-action="tab" data-tab="today">回到今日</button></div>';
     }
-    body.classList.remove('screen-enter');
-    void body.offsetWidth;
-    body.classList.add('screen-enter');
+    body.classList.remove('screen-enter', 'screen-forward', 'screen-back', 'screen-fade');
+    if(mode){
+      void body.offsetWidth;
+      body.classList.add('screen-enter', 'screen-' + mode);
+    }
     renderTopbar();
     renderTabbar();
     renderRail();
@@ -293,6 +306,7 @@
   function navigate(name, params, opts){
     opts = opts || {};
     if(!ROUTES[name]){ toast('页面不存在'); return; }
+    var prevName = route.name;
     scrollMap[routeKey(route)] = viewScrollTop();
     var next = { name: name, params: params || {} };
     if(ROUTES[name].root){
@@ -302,9 +316,10 @@
     }else{
       stack.push(next);
     }
+    navDir = directionFor(prevName, name, opts);
     route = next;
     closeDialog();
-    render();
+    render(navDir > 0 ? 'forward' : navDir < 0 ? 'back' : 'fade');
     var key = routeKey(next);
     if(opts.restoreScroll && scrollMap[key] != null){
       var saved = scrollMap[key];
@@ -321,14 +336,15 @@
     scrollMap[currentKey] = viewScrollTop();
     stack.pop();
     route = stack[stack.length - 1];
-    render();
+    navDir = -1;
+    render('back');
     var pos = scrollMap[routeKey(route)] || 0;
     requestAnimationFrame(function(){ setViewScrollTop(pos); });
     return true;
   }
 
   function rerender(){
-    render();
+    render(null);
   }
 
   function refreshChrome(){

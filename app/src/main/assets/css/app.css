@@ -84,7 +84,7 @@ svg{display:block}
   border-bottom:1px solid rgba(236,232,244,.8);
 }
 .view{
-  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   padding:18px 18px 30px;min-width:0;outline:none;scrollbar-width:none;
 }
 .view::-webkit-scrollbar{display:none}
@@ -223,8 +223,25 @@ svg{display:block}
 .hr{height:1px;background:var(--line);border:none;margin:16px 0}
 .dot-sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);display:inline-block;vertical-align:middle;margin:0 7px}
 
-.screen-enter{animation:screenIn .24s cubic-bezier(.22,0,.36,1)}
-@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* 页面切换：进入下一层从右侧滑入，返回从左侧滑入，同层切换轻微淡入 */
+.screen-enter{will-change:opacity,transform}
+.screen-forward{animation:slideInRight .36s cubic-bezier(.22,0,.36,1) both}
+.screen-back{animation:slideInLeft .36s cubic-bezier(.22,0,.36,1) both}
+.screen-fade{animation:screenIn .3s cubic-bezier(.22,0,.36,1) both}
+@keyframes slideInRight{from{opacity:0;transform:translate3d(32px,0,0)}to{opacity:1;transform:none}}
+@keyframes slideInLeft{from{opacity:0;transform:translate3d(-32px,0,0)}to{opacity:1;transform:none}}
+@keyframes screenIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+
+/* 卡片随页面一起轻微上浮，制造层次感（只做页面顶层容器，避免嵌套重复动画） */
+.screen-enter .page-head{animation:headIn .42s cubic-bezier(.22,0,.36,1) both}
+@keyframes headIn{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+.screen-enter>.stack-8>*,.screen-enter>.stack-12>*,.screen-enter>.stack-16>*,.screen-enter>.stack-20>*{
+  animation:itemRise .38s cubic-bezier(.22,0,.36,1) both;
+}
+.screen-enter>.stack-8>*:nth-child(2),.screen-enter>.stack-12>*:nth-child(2),.screen-enter>.stack-16>*:nth-child(2),.screen-enter>.stack-20>*:nth-child(2){animation-delay:.03s}
+.screen-enter>.stack-8>*:nth-child(3),.screen-enter>.stack-12>*:nth-child(3),.screen-enter>.stack-16>*:nth-child(3),.screen-enter>.stack-20>*:nth-child(3){animation-delay:.06s}
+.screen-enter>.stack-8>*:nth-child(n+4),.screen-enter>.stack-12>*:nth-child(n+4),.screen-enter>.stack-16>*:nth-child(n+4),.screen-enter>.stack-20>*:nth-child(n+4){animation-delay:.09s}
+@keyframes itemRise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
 
 /* ---------------- 按钮 ---------------- */
 .btn{
