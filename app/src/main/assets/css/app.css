@@ -181,7 +181,12 @@ svg{display:block}
 }
 .tab-item svg{width:23px;height:23px;fill:currentColor;transition:transform .2s cubic-bezier(.22,0,.36,1)}
 .tab-item.active{color:var(--primary-strong)}
-.tab-item.active svg{transform:translateY(-1px)}
+.tab-item.active svg{transform:translateY(-1px);animation:tabPop .42s cubic-bezier(.34,1.45,.64,1)}
+@keyframes tabPop{
+  0%{transform:translateY(0) scale(.84)}
+  55%{transform:translateY(-4px) scale(1.16)}
+  100%{transform:translateY(-1px) scale(1)}
+}
 .tab-item.active .tab-icon{
   background:linear-gradient(180deg,var(--primary-soft),rgba(237,235,255,.55));
   box-shadow:inset 0 0 0 1px rgba(91,91,214,.10);
@@ -223,25 +228,54 @@ svg{display:block}
 .hr{height:1px;background:var(--line);border:none;margin:16px 0}
 .dot-sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);display:inline-block;vertical-align:middle;margin:0 7px}
 
-/* 页面切换：进入下一层从右侧滑入，返回从左侧滑入，同层切换轻微淡入 */
-.screen-enter{will-change:opacity,transform}
-.screen-forward{animation:slideInRight .36s cubic-bezier(.22,0,.36,1) both}
-.screen-back{animation:slideInLeft .36s cubic-bezier(.22,0,.36,1) both}
-.screen-fade{animation:screenIn .3s cubic-bezier(.22,0,.36,1) both}
-@keyframes slideInRight{from{opacity:0;transform:translate3d(32px,0,0)}to{opacity:1;transform:none}}
-@keyframes slideInLeft{from{opacity:0;transform:translate3d(-32px,0,0)}to{opacity:1;transform:none}}
-@keyframes screenIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+/* ============ 页面切换 ============
+   进入下一层从右侧推入并轻微放大，返回从左侧推入；
+   同层淡入。页面内头部先落、卡片依次上浮，形成层次。 */
+.screen-enter{will-change:opacity,transform;backface-visibility:hidden}
 
-/* 卡片随页面一起轻微上浮，制造层次感（只做页面顶层容器，避免嵌套重复动画） */
-.screen-enter .page-head{animation:headIn .42s cubic-bezier(.22,0,.36,1) both}
-@keyframes headIn{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
-.screen-enter>.stack-8>*,.screen-enter>.stack-12>*,.screen-enter>.stack-16>*,.screen-enter>.stack-20>*{
-  animation:itemRise .38s cubic-bezier(.22,0,.36,1) both;
+.screen-forward{animation:pageInRight .44s cubic-bezier(.32,.72,0,1) both}
+@keyframes pageInRight{
+  from{opacity:0;transform:translate3d(78px,0,0) scale(.955)}
+  to{opacity:1;transform:none}
 }
-.screen-enter>.stack-8>*:nth-child(2),.screen-enter>.stack-12>*:nth-child(2),.screen-enter>.stack-16>*:nth-child(2),.screen-enter>.stack-20>*:nth-child(2){animation-delay:.03s}
-.screen-enter>.stack-8>*:nth-child(3),.screen-enter>.stack-12>*:nth-child(3),.screen-enter>.stack-16>*:nth-child(3),.screen-enter>.stack-20>*:nth-child(3){animation-delay:.06s}
-.screen-enter>.stack-8>*:nth-child(n+4),.screen-enter>.stack-12>*:nth-child(n+4),.screen-enter>.stack-16>*:nth-child(n+4),.screen-enter>.stack-20>*:nth-child(n+4){animation-delay:.09s}
-@keyframes itemRise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+
+.screen-back{animation:pageInLeft .44s cubic-bezier(.32,.72,0,1) both}
+@keyframes pageInLeft{
+  from{opacity:0;transform:translate3d(-78px,0,0) scale(.955)}
+  to{opacity:1;transform:none}
+}
+
+.screen-fade{animation:screenIn .34s cubic-bezier(.32,.72,0,1) both}
+@keyframes screenIn{
+  from{opacity:0;transform:translate3d(0,12px,0)}
+  to{opacity:1;transform:none}
+}
+
+/* 页面头部：轻微下落 */
+.screen-enter .page-head{animation:headDrop .5s cubic-bezier(.32,.72,0,1) both}
+@keyframes headDrop{
+  from{opacity:0;transform:translate3d(0,-14px,0)}
+  to{opacity:1;transform:none}
+}
+
+/* 页面内容块依次上浮入场，延迟由 JS 按顺序逐个设置 */
+.stagger-in{animation:cardIn .5s cubic-bezier(.32,.72,0,1) both}
+@keyframes cardIn{
+  from{opacity:0;transform:translate3d(0,26px,0) scale(.96)}
+  to{opacity:1;transform:none}
+}
+
+/* 顶栏标题随页面切换滑入 */
+.topbar-anim .tb-titles{animation:titleSlide .46s cubic-bezier(.32,.72,0,1) both}
+.topbar-anim .tb-back{animation:backBtnIn .42s cubic-bezier(.32,.72,0,1) both}
+@keyframes titleSlide{
+  from{opacity:0;transform:translate3d(0,-9px,0)}
+  to{opacity:1;transform:none}
+}
+@keyframes backBtnIn{
+  from{opacity:0;transform:translate3d(-8px,0,0) scale(.9)}
+  to{opacity:1;transform:none}
+}
 
 /* ---------------- 按钮 ---------------- */
 .btn{
@@ -250,7 +284,7 @@ svg{display:block}
   font-size:14px;font-weight:650;transition:transform .14s ease,background .16s,box-shadow .16s,filter .16s;
   white-space:nowrap;
 }
-.btn:active{transform:scale(.975)}
+.btn:active{transform:scale(.96)}
 .btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(91,91,214,.24)}
 .btn:disabled{opacity:.45;pointer-events:none}
 .btn svg{width:18px;height:18px;fill:currentColor}
@@ -395,7 +429,7 @@ svg{display:block}
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s;cursor:pointer;
 }
 .task:hover{transform:translateY(-1.5px);box-shadow:var(--shadow-md);border-color:var(--line-strong)}
-.task:active{transform:scale(.995)}
+.task:active{transform:scale(.965)}
 .task.overdue::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#E5484D,#B42318)}
 .task.last-call::before{background:linear-gradient(180deg,#E8B04A,#C98A15)}
 .last-call-banner{
@@ -442,7 +476,7 @@ svg{display:block}
   box-shadow:var(--shadow-sm);transition:.18s;cursor:pointer;position:relative;overflow:hidden;
 }
 .course-card:hover{transform:translateY(-1.5px);box-shadow:var(--shadow-md);border-color:var(--line-strong)}
-.course-card:active{transform:scale(.995)}
+.course-card:active{transform:scale(.965)}
 .course-name{font-size:16px;font-weight:750;line-height:1.4;word-break:break-word;letter-spacing:-.1px}
 .course-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:7px;font-size:11.5px;color:var(--muted)}
 .course-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-2)}
@@ -849,7 +883,7 @@ svg{display:block}
   border-radius:26px;padding:22px;
   box-shadow:0 40px 90px -30px rgba(24,18,60,.5);animation:dialogIn .22s cubic-bezier(.22,0,.36,1);max-height:86vh;overflow-y:auto;
 }
-@keyframes dialogIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dialogIn{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
 .dialog-title{font-size:18px;font-weight:750;letter-spacing:-.2px}
 .dialog-msg{font-size:13px;color:var(--ink-2);line-height:1.75;margin-top:9px;white-space:pre-line}
 .dialog-body{margin-top:14px}
@@ -858,7 +892,7 @@ svg{display:block}
 @media (max-width:520px){
   .overlay{align-items:flex-end;padding:0}
   .dialog{border-radius:24px 24px 0 0;max-height:90vh;padding-bottom:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom));animation:sheetIn .24s cubic-bezier(.22,0,.36,1)}
-  @keyframes sheetIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
 }
 .toast{
   position:absolute;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);

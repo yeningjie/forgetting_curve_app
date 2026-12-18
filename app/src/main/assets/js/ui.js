@@ -257,6 +257,22 @@
     }).join('');
   }
 
+  /* 页面内容块依次入场上浮：按 DOM 顺序给直接子块加动画和递增延迟 */
+  function staggerIn(){
+    var view = document.getElementById('view');
+    if(!view) return;
+    var root = view.firstElementChild;
+    if(!root) return;
+    var kids = root.children;
+    for(var i = 0; i < kids.length; i++){
+      var el = kids[i];
+      if(!el || el.nodeType !== 1) continue;
+      if(el.classList.contains('page-head')) continue;
+      el.classList.add('stagger-in');
+      el.style.animationDelay = Math.min(0.03 + i * 0.05, 0.3).toFixed(3) + 's';
+    }
+  }
+
   function render(mode){
     var conf = ROUTES[route.name] || {};
     var view = YX.views[conf.view];
@@ -284,10 +300,20 @@
     if(mode){
       void body.offsetWidth;
       body.classList.add('screen-enter', 'screen-' + mode);
+      staggerIn();
     }
     renderTopbar();
     renderTabbar();
     renderRail();
+    /* 顶栏标题和返回键跟随页面切换一起动，数据刷新时不动 */
+    var tb = document.getElementById('topbar');
+    if(tb){
+      tb.classList.remove('topbar-anim');
+      if(mode){
+        void tb.offsetWidth;
+        tb.classList.add('topbar-anim');
+      }
+    }
     if(view.mount){
       try{ view.mount(route.params || {}); }catch(err){ console.error('mount error', err); }
     }

@@ -10,7 +10,7 @@ android {
         applicationId = "com.yeningjie.yiquxian"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "2.6"
+        versionCode = 11
+        versionName = "2.7"
     }
 }
